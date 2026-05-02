@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Busque produtos no Mercado Livre, OLX, Amazon e Google — tudo num só lugar.">
+  <title>GarimpoML — Buscador Unificado</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
+</head>
+<body>
+
+  <!-- ═══ HEADER ═══ -->
+  <header class="header" id="header">
+    <div class="header-inner">
+
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-icon">🛒</span>
+          <h1 class="brand-name">Garimpo<span class="brand-accent">ML</span></h1>
+          <span class="brand-tag">Buscador Unificado v2.1</span>
+        </div>
+        <div class="header-actions">
+          <div class="view-toggle" id="view-toggle" title="Alternar visualização">
+            <button class="view-btn active" id="btn-unified" data-view="unified">
+              <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+              Unificada
+            </button>
+            <button class="view-btn" id="btn-columns" data-view="columns">
+              <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="3" height="14" rx="1"/><rect x="6" y="1" width="3" height="14" rx="1"/><rect x="11" y="1" width="3" height="14" rx="1"/></svg>
+              Colunas
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <form class="search-form" id="search-form" autocomplete="off">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="search-input" class="search-input" placeholder='Ex: "iPhone 13", "PlayStation 5", "Notebook Dell"' aria-label="Buscar produtos" required minlength="2" maxlength="120">
+          <button type="submit" class="search-btn" id="search-btn">
+            <span class="btn-text">Buscar em tudo</span>
+            <span class="btn-loading"><span class="spinner"></span></span>
+          </button>
+        </div>
+
+        <!-- Filtros -->
+        <div class="filters-bar" id="filters-bar">
+          <!-- Preço -->
+          <div class="filter-group filter-price">
+            <label class="filter-label">💰 Preço:</label>
+            <div class="price-inputs">
+              <span class="price-prefix">R$</span>
+              <input type="number" id="price-min" class="price-input" placeholder="Mín" min="0" step="10">
+              <span class="price-sep">—</span>
+              <span class="price-prefix">R$</span>
+              <input type="number" id="price-max" class="price-input" placeholder="Máx" min="0" step="10">
+            </div>
+          </div>
+
+          <!-- Fontes -->
+          <div class="filter-group filter-sources">
+            <label class="filter-label">📍 Fontes:</label>
+            <div class="source-toggles">
+              <label class="source-toggle active" id="toggle-ml">
+                <input type="checkbox" checked data-source="mercadolivre">
+                <span class="source-dot ml-dot"></span> Mercado Livre
+              </label>
+              <label class="source-toggle active" id="toggle-olx">
+                <input type="checkbox" checked data-source="olx">
+                <span class="source-dot olx-dot"></span> OLX
+              </label>
+              <label class="source-toggle active" id="toggle-amazon">
+                <input type="checkbox" checked data-source="amazon">
+                <span class="source-dot amazon-dot"></span> Amazon
+              </label>
+              <label class="source-toggle active" id="toggle-google">
+                <input type="checkbox" checked data-source="google">
+                <span class="source-dot google-dot"></span> Google
+              </label>
+            </div>
+          </div>
+
+          <!-- Controles avançados -->
+          <div class="filter-group filter-advanced">
+            <label class="filter-label">⚙️ Limite:</label>
+            <select id="limit-select" class="control-select">
+              <option value="10">10 por fonte</option>
+              <option value="20" selected>20 por fonte</option>
+              <option value="30">30 por fonte</option>
+              <option value="50">50 por fonte</option>
+            </select>
+          </div>
+
+          <!-- Ordenação -->
+          <div class="filter-group filter-sort">
+            <select id="sort-select" class="control-select">
+              <option value="relevancia">↕ Relevância</option>
+              <option value="menor-preco">↑ Menor Preço</option>
+              <option value="maior-preco">↓ Maior Preço</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="header-glow"></div>
+  </header>
+
+  <!-- ═══ AVISO AMAZON ═══ -->
+  <div class="amazon-warning hidden" id="amazon-warning">
+    <span>⚠️ Amazon indisponível no momento. Resultados das demais fontes estão sendo exibidos.</span>
+    <button class="warning-close" id="warning-close">✕</button>
+  </div>
+
+  <!-- ═══ MAIN ═══ -->
+  <main class="main" id="main">
+
+    <!-- Empty State -->
+    <div class="empty-state" id="empty-state">
+      <div class="empty-icon-grid">
+        <span class="platform-icon ml-icon">🟡</span>
+        <span class="platform-icon center-icon">🔍</span>
+        <span class="platform-icon olx-icon">🟠</span>
+        <span class="platform-icon amazon-icon">🟤</span>
+        <span class="platform-icon google-icon">🔵</span>
+      </div>
+      <h2>Encontre o melhor preço em qualquer lugar</h2>
+      <p class="empty-desc">Busca simultânea no <strong>Mercado Livre</strong>, <strong>OLX</strong>, <strong>Amazon</strong> e <strong>Google</strong>. Filtro inteligente exclui anúncios com defeito.</p>
+      <div class="suggestion-chips" id="chips">
+        <button class="chip" data-query="iPhone 13">📱 iPhone 13</button>
+        <button class="chip" data-query="PlayStation 5">🎮 PlayStation 5</button>
+        <button class="chip" data-query="MacBook Air">💻 MacBook Air</button>
+        <button class="chip" data-query="Galaxy S23">📲 Galaxy S23</button>
+        <button class="chip" data-query="iPad Pro">📟 iPad Pro</button>
+        <button class="chip" data-query="Notebook Dell">🖥️ Notebook Dell</button>
+        <button class="chip" data-query="AirPods Pro">🎧 AirPods Pro</button>
+        <button class="chip" data-query="Smart TV 55">📺 Smart TV 55"</button>
+      </div>
+      <div class="source-badges-info">
+        <span class="info-badge ml-badge">🟡 Mercado Livre</span>
+        <span class="info-badge olx-badge">🟠 OLX</span>
+        <span class="info-badge amazon-badge">🟤 Amazon Brasil</span>
+        <span class="info-badge google-badge">🔵 Google</span>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-state hidden" id="loading-state">
+      <div class="loading-sources">
+        <div class="loading-source" id="ls-ml"><span class="ls-dot ml-dot"></span><span>Mercado Livre</span><span class="ls-status">🔄</span></div>
+        <div class="loading-source" id="ls-olx"><span class="ls-dot olx-dot"></span><span>OLX</span><span class="ls-status">🔄</span></div>
+        <div class="loading-source" id="ls-amazon"><span class="ls-dot amazon-dot"></span><span>Amazon</span><span class="ls-status">🔄</span></div>
+        <div class="loading-source" id="ls-google"><span class="ls-dot google-dot"></span><span>Google</span><span class="ls-status">🔄</span></div>
+      </div>
+      <div class="skeleton-grid">
+        <div class="skeleton-card"><div class="sk-img"></div><div class="sk-line w80"></div><div class="sk-line w50"></div><div class="sk-line w30"></div></div>
+        <div class="skeleton-card"><div class="sk-img"></div><div class="sk-line w80"></div><div class="sk-line w50"></div><div class="sk-line w30"></div></div>
+        <div class="skeleton-card"><div class="sk-img"></div><div class="sk-line w80"></div><div class="sk-line w50"></div><div class="sk-line w30"></div></div>
+        <div class="skeleton-card"><div class="sk-img"></div><div class="sk-line w80"></div><div class="sk-line w50"></div><div class="sk-line w30"></div></div>
+        <div class="skeleton-card"><div class="sk-img"></div><div class="sk-line w80"></div><div class="sk-line w50"></div><div class="sk-line w30"></div></div>
+        <div class="skeleton-card"><div class="sk-img"></div><div class="sk-line w80"></div><div class="sk-line w50"></div><div class="sk-line w30"></div></div>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div class="error-state hidden" id="error-state">
+      <span class="error-emoji">⚠️</span>
+      <h2>Ops! Algo deu errado</h2>
+      <p id="error-message">Erro desconhecido</p>
+      <button class="retry-btn" id="retry-btn">🔄 Tentar novamente</button>
+    </div>
+
+    <!-- Results Summary Bar -->
+    <div class="results-bar hidden" id="results-bar">
+      <div class="results-counts">
+        <button class="count-badge ml-count active-source" id="count-ml" data-source="mercadolivre" title="Filtrar Mercado Livre">🟡 <strong id="num-ml">0</strong></button>
+        <button class="count-badge olx-count active-source" id="count-olx" data-source="olx" title="Filtrar OLX">🟠 <strong id="num-olx">0</strong></button>
+        <button class="count-badge amazon-count active-source" id="count-amazon" data-source="amazon" title="Filtrar Amazon">🟤 <strong id="num-amazon">0</strong></button>
+        <button class="count-badge google-count active-source" id="count-google" data-source="google" title="Filtrar Google">🔵 <strong id="num-google">0</strong></button>
+        <span class="count-sep">|</span>
+        <span class="count-total" id="count-total">0 resultados</span>
+      </div>
+    </div>
+
+    <!-- View: UNIFIED grid -->
+    <div class="products-grid" id="products-grid"></div>
+
+    <!-- View: COLUMNS -->
+    <div class="columns-view hidden" id="columns-view">
+      <div class="column" id="col-ml">
+        <div class="col-header ml-header"><span class="col-dot ml-dot"></span> Mercado Livre <span class="col-count" id="col-count-ml">0</span></div>
+        <div class="col-grid" id="col-grid-ml"></div>
+      </div>
+      <div class="column" id="col-olx">
+        <div class="col-header olx-header"><span class="col-dot olx-dot"></span> OLX <span class="col-count" id="col-count-olx">0</span></div>
+        <div class="col-grid" id="col-grid-olx"></div>
+      </div>
+      <div class="column" id="col-amazon">
+        <div class="col-header amazon-header"><span class="col-dot amazon-dot"></span> Amazon <span class="col-count" id="col-count-amazon">0</span></div>
+        <div class="col-grid" id="col-grid-amazon"></div>
+      </div>
+      <div class="column" id="col-google">
+        <div class="col-header google-header"><span class="col-dot google-dot"></span> Google <span class="col-count" id="col-count-google">0</span></div>
+        <div class="col-grid" id="col-grid-google"></div>
+      </div>
+    </div>
+
+    <!-- No Results -->
+    <div class="no-results hidden" id="no-results">
+      <span class="empty-emoji">😕</span>
+      <h2>Nenhum resultado encontrado</h2>
+      <p>Tente termos diferentes ou ajuste os filtros de preço e fonte.</p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Feito com ❤️ — Dados do <a href="https://www.mercadolivre.com.br" target="_blank" rel="noopener">Mercado Livre</a> (API), OLX, Amazon e Google (scraping). Não afiliado a nenhuma plataforma.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
