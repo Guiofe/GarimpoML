@@ -1,0 +1,26 @@
+{
+  "name": "garimpoml",
+  "version": "2.0.0",
+  "description": "Buscador unificado de produtos — Mercado Livre, OLX e Google",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "mercadolivre",
+    "olx",
+    "busca",
+    "produtos-usados"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.0",
+    "puppeteer": "^24.9.0",
+    "undici": "^7.13.0"
+  }
+}
